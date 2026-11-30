@@ -15,7 +15,8 @@ import type { DeviceEnvironment } from '@/utils/deviceEnv';
 
 interface MobileGuideCardProps {
   env: DeviceEnvironment;
-  canActivateAR: boolean;
+  /** null while the model is still loading and AR capability is unknown. */
+  canActivateAR: boolean | null;
   onOpenQrModal: () => void;
 }
 
@@ -126,7 +127,9 @@ export function MobileGuideCard({ env, canActivateAR, onOpenQrModal }: MobileGui
                 ? 'Sẵn sàng mở AR'
                 : env.platform === 'desktop'
                   ? 'Desktop (Quét QR)'
-                  : 'Đang kiểm tra AR'}
+                  : canActivateAR === null
+                    ? 'Đang kiểm tra AR'
+                    : 'Không hỗ trợ AR'}
             </span>
           </div>
         </div>

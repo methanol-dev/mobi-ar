@@ -7,7 +7,8 @@ import { detectDeviceEnvironment } from '@/utils/deviceEnv';
 
 export function App() {
   const env = useMemo(() => detectDeviceEnvironment(), []);
-  const [canActivateAR, setCanActivateAR] = useState(false);
+  // null = model not loaded yet, so AR capability is still unknown
+  const [canActivateAR, setCanActivateAR] = useState<boolean | null>(null);
   const [qrModalOpen, setQrModalOpen] = useState(false);
 
   return (
@@ -104,7 +105,15 @@ export function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-center sm:text-left">
           <p>
             <span className="font-semibold text-neutral-300">Task 03: AR trên điện thoại</span> · 3D Decor Nội thất · Công nghệ{' '}
-            <code className="text-emerald-400">@google/model-viewer</code>
+            <code className="text-emerald-400">@google/model-viewer</code> · Model 3D: GlamVelvetSofa © 2021 Wayfair,{' '}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline hover:text-neutral-200"
+            >
+              CC BY 4.0
+            </a>
           </p>
           <p>
             Phụ trách: <span className="text-neutral-200 font-medium">Trịnh Xuân Thống</span> · Deadline{' '}

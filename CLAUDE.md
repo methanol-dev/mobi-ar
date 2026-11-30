@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 "Task 03 · Mobile WebAR" — a single-page Vite + React 18 + TypeScript + Tailwind 3 app that shows a 3D sofa (`public/models/sofa.glb`) with `@google/model-viewer` and lets a phone place it in a real room via AR. All UI copy is Vietnamese; code identifiers and comments are English.
 
-The directory is not a git repository, and there is no README, test runner, linter, or formatter configured.
+There is no test runner, linter, or formatter configured. The sofa model is GlamVelvetSofa © 2021 Wayfair, CC BY 4.0 — the attribution in the app footer and README must stay.
 
 ## Commands
 

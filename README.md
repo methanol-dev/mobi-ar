@@ -4,6 +4,7 @@
 
 - **Phụ trách**: Trịnh Xuân Thống (Nhóm: Vũ Đình Duy • Trịnh Xuân Thống • Vũ Thị Ngọc Quỳnh)
 - **Deadline**: 11/12/2026
+- **Model 3D**: GlamVelvetSofa © 2021 Wayfair, giấy phép [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ## Chạy local & mở HTTPS ra ngoài để test điện thoại
 
