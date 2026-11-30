@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Task 03 - AR Sofa trên điện thoại</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Local viewer shell */
+html, body { margin: 0; height: 100%; background: #050807; overflow: hidden; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+#stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; }
+section { position: relative; box-sizing: border-box; width: 1920px; height: 1080px; overflow: hidden; }
+aside { display: none; }
+table { border-collapse: collapse; }
+th, td { text-align: left; padding: 0.35em 0.6em; border-bottom: 1px solid #CFC8B8; }
+th { font-weight: 600; }
+x-shape { display: block; }
+.arr { clip-path: polygon(0 25%, 60% 25%, 60% 0, 100% 50%, 60% 100%, 60% 75%, 0 75%); }
+#notes {
+  position: fixed; left: 0; right: 0; bottom: 0; max-height: 32%; overflow: auto;
+  padding: 16px 24px; background: rgba(5, 8, 7, 0.94); color: #E8EEEB;
+  font: 18px/1.5 Arial, sans-serif; border-top: 1px solid #2FBF8F; display: none;
+}
+#hint {
+  position: fixed; right: 12px; top: 8px; color: #7d8a85; font: 13px Arial, sans-serif;
+}
+</style>
+<style>
+body {
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  color: #17211E;
+}
+
+section {
+  padding: 128px 128px 160px;
+  background: #F4F1EA;
+  counter-increment: page;
+  display: flex;
+  flex-direction: column;
+}
+
+.dark { background: #0E1513; color: #F4F1EA; }
+.accent { background: #2FBF8F; color: #0E1513; }
+
+h1 { font-size: 112px; font-weight: 700; line-height: 1.08; letter-spacing: -2px; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.15; letter-spacing: -1px; margin-bottom: 56px; }
+h3 { font-size: 40px; font-weight: 600; line-height: 1.2; }
+p { font-size: 30px; line-height: 1.45; }
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: #0F7A5A; margin-bottom: 20px; }
+.dark .eyebrow { color: #2FBF8F; }
+.accent .eyebrow { color: #0E1513; }
+
+.lead { font-size: 40px; line-height: 1.35; font-weight: 500; }
+.soft { color: #46524E; }
+.dark .soft { color: #B9C9C3; }
+.spacer { flex: 1; }
+
+/* Footer band */
+.foot {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  display: flex;
+  justify-content: space-between;
+}
+.foot .ft { font-size: 24px; line-height: 1.2; color: #5F6A65; }
+.foot .pg { font-size: 24px; line-height: 1.2; color: #5F6A65; }
+.foot .pg::after { content: counter(page); }
+.dark .foot .ft { color: #9DB0A9; }
+.dark .foot .pg { color: #9DB0A9; }
+.accent .foot .ft { color: #0E1513; }
+.accent .foot .pg { color: #0E1513; }
+
+/* Cards */
+.cards { display: flex; gap: 32px; }
+.card {
+  flex: 1;
+  background: #FFFDF8;
+  border: 2px solid #DDD7CA;
+  border-radius: 20px;
+  padding: 40px;
+}
+.card h3 { margin-bottom: 16px; }
+.card .num { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: #0F7A5A; margin-bottom: 20px; }
+.card .txt { font-size: 30px; line-height: 1.45; color: #46524E; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+
+/* Cover */
+.cover-sub { font-size: 40px; line-height: 1.35; color: #B9C9C3; margin-top: 40px; }
+.cover-meta { display: flex; gap: 96px; }
+.cover-meta .k { font-size: 24px; letter-spacing: 2px; color: #2FBF8F; font-weight: 600; margin-bottom: 8px; }
+.cover-meta .v { font-size: 30px; color: #F4F1EA; }
+
+/* Flow */
+.flow { display: flex; gap: 20px; align-items: stretch; }
+.flow .arr { width: 56px; height: 28px; flex: none; align-self: center; }
+.step {
+  flex: 1;
+  background: #FFFDF8;
+  border: 2px solid #DDD7CA;
+  border-radius: 20px;
+  padding: 32px;
+}
+.step .num { font-size: 24px; font-weight: 700; letter-spacing: 2px; color: #0F7A5A; margin-bottom: 12px; }
+.step h3 { font-size: 34px; margin-bottom: 12px; }
+.step .txt { font-size: 26px; line-height: 1.4; color: #46524E; }
+.branch { display: flex; gap: 32px; margin-top: 32px; }
+.plat {
+  flex: 1;
+  background: #0E1513;
+  border-radius: 20px;
+  padding: 32px 40px;
+}
+.plat .k { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: #2FBF8F; margin-bottom: 8px; }
+.plat .v { font-size: 30px; line-height: 1.4; color: #F4F1EA; }
+
+/* Code */
+.split { display: flex; gap: 56px; align-items: flex-start; }
+.code {
+  width: 900px;
+  flex: none;
+  box-sizing: border-box;
+  background: #0E1513;
+  border-radius: 20px;
+  padding: 44px 48px;
+}
+.code .ln {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 28px;
+  line-height: 1.6;
+  color: #D7E2DD;
+  white-space: nowrap;
+}
+.attrs { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.attr .name {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 28px;
+  font-weight: 500;
+  color: #0F7A5A;
+  margin-bottom: 4px;
+}
+.attr .txt { font-size: 28px; line-height: 1.4; color: #46524E; }
+
+/* Tables */
+.tbl { width: 100%; font-size: 28px; color: #17211E; }
+.tbl .head { background: #E6E1D5; }
+
+/* Statement slide steps */
+.big { font-size: 112px; font-weight: 700; line-height: 1.08; letter-spacing: -2px; margin-bottom: 64px; }
+.steps { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 64px; }
+.srow { display: flex; gap: 28px; align-items: flex-start; }
+.srow .n { font-size: 40px; font-weight: 700; width: 56px; flex: none; }
+.srow .t { font-size: 36px; line-height: 1.35; font-weight: 500; }
+
+/* Two columns */
+.cols { display: flex; gap: 64px; }
+.col { flex: 1; }
+.col h3 { margin-bottom: 24px; }
+.col ul { font-size: 30px; line-height: 1.4; color: #46524E; }
+.col li { margin-bottom: 18px; }
+
+.note { font-size: 24px; line-height: 1.4; color: #5F6A65; margin-top: 32px; }
+.dark .note { color: #9DB0A9; }
+
+/* Arrival motion */
+@keyframes rise {
+  from { opacity: 0; transform: translate(0px, 24px); }
+  to { opacity: 1; transform: translate(0px, 0px); }
+}
+.rise { animation: rise 500ms both; }
+.d1 { animation-delay: 120ms; }
+.d2 { animation-delay: 240ms; }
+.d3 { animation-delay: 360ms; }
+
+</style>
+<style>
+/* Must come after the deck rules: show one slide at a time */
+section:not(.active) { display: none; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark" data-transition="fade">
+<p class="eyebrow">TASK 03 · 3D DECOR NỘI THẤT · AR TRÊN ĐIỆN THOẠI</p>
+<h1>Đặt sofa vào phòng thật<br>bằng điện thoại</h1>
+<p class="cover-sub">WebAR với model-viewer, chạy trên iPhone và Android, không cần cài app</p>
+<div class="spacer"></div>
+<div class="cover-meta">
+<div><p class="k">NGƯỜI TRÌNH BÀY</p><p class="v">Trịnh Xuân Thống</p></div>
+<div><p class="k">NHÓM</p><p class="v">Vũ Đình Duy · Trịnh Xuân Thống · Vũ Thị Ngọc Quỳnh</p></div>
+<div><p class="k">SEMINAR</p><p class="v">Tháng 12/2026</p></div>
+</div>
+<aside>Chào mọi người. Mình là Thống, phụ trách Task 03 trong project mẫu 3D decor nội thất: AR trên điện thoại. Bài gồm ba phần: vấn đề, cách làm, rồi demo trực tiếp và hỏi đáp. Nhắc mọi người chuẩn bị sẵn điện thoại để lát nữa quét QR thử luôn.</aside>
+</section>
+
+<section id="van-de" data-transition="fade">
+<p class="eyebrow">01 · VẤN ĐỀ</p>
+<h2>Mua sofa online: ảnh đẹp, nhưng có vừa phòng mình không?</h2>
+<div class="cards">
+<div class="card rise"><p class="num">KÍCH THƯỚC</p><h3>Có lọt chỗ không?</h3><p class="txt">Sofa dài hơn 2 m. Khách phải lấy thước đo rồi tự tưởng tượng.</p></div>
+<div class="card rise d1"><p class="num">MÀU SẮC</p><h3>Có hợp nhà không?</h3><p class="txt">Màu trên ảnh studio khác màu khi đặt cạnh sàn và tường nhà mình.</p></div>
+<div class="card rise d2"><p class="num">KHÔNG GIAN</p><h3>Chiếm bao nhiêu chỗ?</h3><p class="txt">Ảnh sản phẩm không cho biết sofa choán lối đi tới đâu.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead">Cách giải: cho khách đặt thử sofa 3D đúng tỉ lệ 1:1 vào phòng, ngay trên trình duyệt điện thoại.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Bài toán của project mẫu decor nội thất: khách xem sofa trên web chỉ thấy ảnh. Ba câu hỏi họ không trả lời được là kích thước, màu và không gian chiếm chỗ. AR giải cả ba: sofa hiện đúng kích thước thật ngay trong phòng, qua camera điện thoại. Điểm quan trọng là chạy trên web, khách không phải cài app.</aside>
+</section>
+
+<section id="yeu-cau" data-transition="fade">
+<p class="eyebrow">01 · VẤN ĐỀ</p>
+<h2>Đầu bài của Task 03</h2>
+<div class="cards">
+<div class="card rise"><p class="num">YÊU CẦU 1</p><h3>Hiện sofa trên web</h3><p class="txt">Dùng thư viện model-viewer để hiện một model sofa 3D trên trang web.</p></div>
+<div class="card rise d1"><p class="num">YÊU CẦU 2</p><h3>Đặt vào phòng thật</h3><p class="txt">Đặt model sofa vào phòng qua camera điện thoại.</p></div>
+<div class="card rise d2"><p class="num">ĐẦU RA</p><h3>iPhone và Android</h3><p class="txt">Demo chạy được trên cả hai nền tảng, trang chạy HTTPS.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead soft">Công nghệ đề xuất nghiên cứu: model-viewer của Google.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Đây là đầu bài trong bảng phân công: hai nội dung cần học và một đầu ra demo. Cuối bài mình sẽ quay lại đúng ba ô này để đối chiếu kết quả.</aside>
+</section>
+
+<section id="cong-nghe" data-transition="fade">
+<p class="eyebrow">02 · CÁCH LÀM</p>
+<h2>Vì sao model-viewer: mỗi nền tảng một kiểu AR</h2>
+<table class="tbl">
+<tr class="head"><th style="width:24%">Nền tảng</th><th style="width:32%">Công nghệ AR</th><th>model-viewer lo phần nào</th></tr>
+<tr><td>iPhone, iPad (Safari)</td><td>AR Quick Look, file USDZ</td><td>Tự chuyển file GLB sang USDZ ngay trên máy</td></tr>
+<tr><td>Android (Chrome)</td><td>WebXR, dự phòng Scene Viewer</td><td>Tự thử lần lượt theo thứ tự khai báo</td></tr>
+<tr><td>Máy tính</td><td>Không có AR</td><td>Vẫn xem 3D, xoay và zoom được</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lead">Một thẻ HTML, một file GLB, chạy cả ba nền tảng. Tự viết bằng Three.js thì phải làm riêng từng nhánh.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Cái khó của WebAR là không có một chuẩn chung. Safari trên iPhone không hỗ trợ WebXR, Apple dùng AR Quick Look với định dạng USDZ. Android dùng WebXR trong Chrome, máy nào không chạy được thì rơi về Scene Viewer của Google. model-viewer là web component của Google bọc cả ba đường này sau một thẻ HTML. Task 01 và 02 dùng Three.js và React Three Fiber để dựng cảnh; với AR, model-viewer cho kết quả nhanh hơn nhiều vì không phải tự xử lý từng nền tảng.</aside>
+</section>
+
+<section id="luong" data-transition="fade">
+<p class="eyebrow">02 · CÁCH LÀM</p>
+<h2>Luồng sử dụng: từ máy tính sang phòng thật</h2>
+<div class="flow">
+<div class="step rise"><p class="num">BƯỚC 1</p><h3>Xem trên máy tính</h3><p class="txt">Xoay, zoom sofa 3D và chọn màu.</p></div>
+<x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
+<div class="step rise d1"><p class="num">BƯỚC 2</p><h3>Quét mã QR</h3><p class="txt">Điện thoại mở đúng trang đó qua link HTTPS.</p></div>
+<x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
+<div class="step rise d2"><p class="num">BƯỚC 3</p><h3>Bấm nút AR</h3><p class="txt">Nút chỉ hiện khi máy hỗ trợ AR.</p></div>
+<x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
+<div class="step rise d3"><p class="num">BƯỚC 4</p><h3>Đặt sofa xuống sàn</h3><p class="txt">Rê máy tìm mặt sàn, đặt và đi quanh sofa.</p></div>
+</div>
+<div class="branch">
+<div class="plat"><p class="k">IPHONE, IPAD</p><p class="v">Mở AR Quick Look của Apple, sofa được chuyển sang USDZ trên máy.</p></div>
+<div class="plat"><p class="k">ANDROID</p><p class="v">Chạy WebXR ngay trong Chrome, không được thì mở Scene Viewer.</p></div>
+</div>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Luồng mình thiết kế đi từ máy tính sang điện thoại. Trên máy tính không có AR nên app hiện mã QR thay cho nút AR. Quét QR thì điện thoại mở đúng trang đó. Nút AR là slot của model-viewer, thư viện tự ẩn nó khi máy không hỗ trợ. Sau khi bấm, mỗi nền tảng đi một đường riêng nhưng người dùng không cần biết.</aside>
+</section>
+
+<section id="code" data-transition="fade">
+<p class="eyebrow">02 · CÁCH LÀM</p>
+<h2>Phần lõi: một thẻ, bốn thuộc tính AR</h2>
+<div class="split">
+<div class="code">
+<p class="ln">&lt;model-viewer<br>&#160;&#160;src=<span style="color:#F0C27B">"/models/sofa.glb"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-modes</span>=<span style="color:#F0C27B">"webxr scene-viewer quick-look"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-scale</span>=<span style="color:#F0C27B">"fixed"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-placement</span>=<span style="color:#F0C27B">"floor"</span><br>&#160;&#160;variant-name=<span style="color:#F0C27B">"Navy"</span><br>&#160;&#160;camera-controls&gt;<br>&#160;&#160;&lt;button slot=<span style="color:#F0C27B">"ar-button"</span>&gt;...&lt;/button&gt;<br>&lt;/model-viewer&gt;</p>
+</div>
+<div class="attrs">
+<div class="attr"><p class="name">ar</p><p class="txt">Bật AR và nút vào AR.</p></div>
+<div class="attr"><p class="name">ar-modes</p><p class="txt">Thứ tự thử: WebXR, Scene Viewer, rồi Quick Look.</p></div>
+<div class="attr"><p class="name">ar-scale="fixed"</p><p class="txt">Khoá tỉ lệ 1:1 theo mét, không cho phóng to thu nhỏ.</p></div>
+<div class="attr"><p class="name">ar-placement="floor"</p><p class="txt">Sofa bám mặt sàn, không bám tường.</p></div>
+</div>
+</div>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Toàn bộ tính năng AR nằm ở bốn thuộc tính tô xanh. Phần còn lại của app là React bọc quanh: mình nạp thư viện bằng dynamic import để tách thành chunk riêng, rồi nghe các sự kiện load, progress, error và ar-status của thẻ để hiện tiến trình tải, báo lỗi và biết máy có vào AR được không. variant-name là màu sofa đang chọn. Stack: Vite, React 18, TypeScript, Tailwind.</aside>
+</section>
+
+<section id="https" data-transition="fade">
+<p class="eyebrow">02 · CÁCH LÀM</p>
+<h2>HTTPS: điều kiện để điện thoại vào được AR</h2>
+<p class="lead" style="margin-bottom:48px">WebXR chỉ chạy trong secure context: HTTPS hoặc localhost. Mở bằng địa chỉ IP mạng LAN trên điện thoại là không đủ.</p>
+<div class="cards">
+<div class="card rise"><p class="num">TERMINAL 1</p><h3>npm run dev</h3><p class="txt">Vite chạy ở cổng 5173 trên máy tính.</p></div>
+<div class="card rise d1"><p class="num">TERMINAL 2</p><h3>npm run tunnel</h3><p class="txt">Cloudflare Tunnel cấp một link HTTPS công khai trỏ về cổng 5173.</p></div>
+<div class="card rise d2"><p class="num">ĐIỆN THOẠI</p><h3>Quét mã QR</h3><p class="txt">Mở link HTTPS trên máy tính, trang tự sinh QR cho đúng link đó.</p></div>
+</div>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Đây là chỗ mất thời gian nhất khi làm. Chạy dev bình thường thì điện thoại vào được trang qua IP LAN nhưng không vào được AR, vì trình duyệt chỉ cho WebXR chạy trên HTTPS. Mình dùng Cloudflare quick tunnel: một lệnh là có link HTTPS, không cần tài khoản hay cấu hình chứng chỉ. Mã QR được sinh ngay trong trình duyệt bằng thư viện qrcode, không gọi dịch vụ bên ngoài. Trang cũng tự nhận biết đang chạy HTTP và nhắc chạy lệnh tunnel.</aside>
+</section>
+
+<section id="tinh-nang" data-transition="fade">
+<p class="eyebrow">02 · CÁCH LÀM</p>
+<h2>Bốn thứ làm thêm để demo dùng được thật</h2>
+<div class="grid2">
+<div class="card rise"><h3>5 màu sofa</h3><p class="txt">Đọc từ các variant có sẵn trong file GLB: Champagne, Navy, Gray, Black, Pale Pink.</p></div>
+<div class="card rise d1"><h3>Tỉ lệ 1:1 theo mét</h3><p class="txt">Sofa thật 2,19 × 0,79 × 1,02 m. Có nút chuyển sang thu phóng tự do.</p></div>
+<div class="card rise d2"><h3>Cảnh báo trình duyệt</h3><p class="txt">Nhận ra WebView của Zalo, Messenger, Instagram, LINE, TikTok và nhắc mở bằng Safari hoặc Chrome.</p></div>
+<div class="card rise d3"><h3>Dự phòng khi không có AR</h3><p class="txt">Máy tính hoặc máy không hỗ trợ sẽ thấy nút quét QR thay cho nút AR.</p></div>
+</div>
+<div class="foot"><p class="ft">Model 3D: GlamVelvetSofa, © 2021 Wayfair, CC BY 4.0</p><div class="pg"></div></div>
+<aside>Đầu bài chỉ cần hiện sofa và đặt vào phòng, nhưng để người khác cầm máy lên dùng được thì cần thêm bốn thứ này. Màu: file GLB dùng extension KHR_materials_variants, model-viewer đọc ra danh sách và mình chỉ đổi thuộc tính variant-name. Tỉ lệ: model dựng theo mét nên khoá ar-scale là sofa ra đúng kích thước thật. Cảnh báo: link gửi qua Zalo hay Messenger sẽ mở trong WebView và bị chặn camera AR, nên app phát hiện và hướng dẫn mở bằng trình duyệt thật. Model là mẫu GlamVelvetSofa của Wayfair, giấy phép CC BY 4.0.</aside>
+</section>
+
+<section id="demo" class="accent" data-transition="fade">
+<p class="eyebrow">03 · KẾT QUẢ</p>
+<p class="big">Demo trực tiếp</p>
+<div class="steps">
+<div class="srow"><p class="n">1</p><p class="t">Quét mã QR trên màn hình bằng camera điện thoại</p></div>
+<div class="srow"><p class="n">2</p><p class="t">Chọn màu sofa</p></div>
+<div class="srow"><p class="n">3</p><p class="t">Bấm “Đặt Sofa vào phòng thật (AR)”</p></div>
+<div class="srow"><p class="n">4</p><p class="t">Rê máy tìm mặt sàn, đặt sofa rồi đi quanh</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead">iPhone mở bằng Safari. Android mở bằng Chrome.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Chuyển sang demo. Trước buổi: chạy npm run dev và npm run tunnel, mở link trycloudflare trên máy chiếu, kiểm tra huy hiệu HTTPS trên trang đã xanh. Mời một người dùng iPhone và một người dùng Android quét QR. Trong lúc họ thử, mình đổi màu và chỉ kích thước hiện trên trang. Nếu mạng phòng họp chặn tunnel thì dùng video quay sẵn để dự phòng.</aside>
+</section>
+
+<section id="ket-qua" data-transition="fade">
+<p class="eyebrow">03 · KẾT QUẢ</p>
+<h2>Đối chiếu với đầu bài</h2>
+<table class="tbl">
+<tr class="head"><th style="width:30%">Yêu cầu</th><th style="width:22%">Kết quả</th><th>Ghi chú</th></tr>
+<tr><td>Hiện sofa bằng model-viewer</td><td>Đạt</td><td>Xoay, zoom, đổi 5 màu. File GLB 3,15 MB, 4.196 tam giác</td></tr>
+<tr><td>Đặt sofa vào phòng trên iPhone</td><td>[Đạt / Chưa đạt]</td><td>[Tên máy, bản iOS] · Safari · AR Quick Look</td></tr>
+<tr><td>Đặt sofa vào phòng trên Android</td><td>[Đạt / Chưa đạt]</td><td>[Tên máy, bản Android] · Chrome · [WebXR / Scene Viewer]</td></tr>
+<tr><td>Trang chạy HTTPS</td><td>Đạt</td><td>Qua Cloudflare Tunnel, link đổi mỗi lần chạy</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lead soft">Mã nguồn: [link repo] · Demo: [link demo]</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Quay lại ba ô của đầu bài. Phần hiện 3D và HTTPS đã xong. Hai dòng AR ghi đúng máy đã test thật, bản hệ điều hành và chế độ AR mà máy đó đi vào. Link repo và link demo là hai thứ cần dán vào cột Link output trong bảng phân công.</aside>
+</section>
+
+<section id="han-che" data-transition="fade">
+<p class="eyebrow">03 · KẾT QUẢ</p>
+<h2>Hạn chế và việc tiếp theo</h2>
+<div class="cols">
+<div class="col">
+<h3>Hạn chế hiện tại</h3>
+<ul>
+<li>Link tunnel là link tạm, chưa có địa chỉ demo cố định.</li>
+<li>Trình duyệt trong Zalo, Messenger chặn AR. App chỉ cảnh báo được, không vượt qua được.</li>
+<li>Scene Viewer tự tải lại file GLB, cần kiểm tra xem có giữ màu đã chọn không.</li>
+<li>Thư viện model-viewer nặng khoảng 1 MB JavaScript, 300 kB sau khi nén.</li>
+</ul>
+</div>
+<div class="col">
+<h3>Việc tiếp theo</h3>
+<ul>
+<li>Đưa lên hosting có HTTPS cố định.</li>
+<li>Ghép với Task 02: đổi màu, chất liệu rồi mang đúng lựa chọn đó vào AR.</li>
+<li>Thêm sản phẩm khác ngoài sofa, mỗi sản phẩm một file GLB.</li>
+<li>Test thêm nhiều dòng máy Android.</li>
+</ul>
+</div>
+</div>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Nói thẳng mấy chỗ chưa ổn. Link tunnel đổi mỗi lần chạy lại nên chưa dán cố định vào đâu được. WebView của các app chat chặn AR, đây là giới hạn của nền tảng. Trên Android, khi rơi về Scene Viewer thì ứng dụng đó tự tải file GLB gốc, nên màu đã chọn trên web có thể không theo sang; mình sẽ kiểm tra lại trên máy thật. Bước tiếp theo hợp lý nhất là ghép với Task 02 của Quỳnh để người dùng chọn chất liệu xong đặt luôn vào phòng.</aside>
+</section>
+
+<section id="hoi-dap" class="dark" data-transition="fade">
+<p class="eyebrow">HỎI ĐÁP VÀ THẢO LUẬN</p>
+<h1>Hỏi đáp</h1>
+<div class="spacer"></div>
+<p class="lead" style="margin-bottom:28px">Ba câu mình muốn nghe ý kiến của nhóm:</p>
+<p class="soft" style="margin-bottom:14px">1. Dự án thật nên dùng model-viewer cho cả phần xem 3D, hay chỉ dùng cho AR còn 3D để Three.js?</p>
+<p class="soft" style="margin-bottom:14px">2. Ai tạo file GLB có sẵn các màu cho sản phẩm thật, và theo quy trình nào?</p>
+<p class="soft">3. Demo nội bộ nên đặt ở hosting HTTPS nào?</p>
+<div class="foot"><p class="ft">Trịnh Xuân Thống · Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Mời mọi người hỏi. Nếu chưa ai hỏi thì mình gợi ba câu trên slide để thảo luận. Câu 1 liên quan trực tiếp tới Task 01 và 02 của Duy và Quỳnh. Câu 2 là chỗ nghẽn khi làm thật: model đẹp, đúng mét và có variant phải do bên 3D chuẩn bị.</aside>
+</section>
+</div>
+<div id="notes"></div>
+<div id="hint">← → chuyển slide · N: ghi chú · F: toàn màn hình</div>
+<script>
+const stage = document.getElementById('stage');
+const sections = Array.from(stage.querySelectorAll('section'));
+const notes = document.getElementById('notes');
+const hint = document.getElementById('hint');
+let current = 0;
+
+function fit() {
+  const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+  stage.style.transform =
+    'translate(' + (window.innerWidth - 1920 * scale) / 2 + 'px,' +
+    (window.innerHeight - 1080 * scale) / 2 + 'px) scale(' + scale + ')';
+}
+
+function show(i) {
+  current = Math.max(0, Math.min(sections.length - 1, i));
+  sections.forEach((s, n) => s.classList.toggle('active', n === current));
+  const aside = sections[current].querySelector('aside');
+  notes.textContent = (current + 1) + '/' + sections.length + ' · ' + (aside ? aside.textContent : '');
+  history.replaceState(null, '', '#slide-' + (current + 1));
+}
+
+document.addEventListener('keydown', (e) => {
+  if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) show(current + 1);
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) show(current - 1);
+  else if (e.key === 'Home') show(0);
+  else if (e.key === 'End') show(sections.length - 1);
+  else if (e.key.toLowerCase() === 'n') notes.style.display = notes.style.display === 'block' ? 'none' : 'block';
+  else if (e.key.toLowerCase() === 'f') document.documentElement.requestFullscreen();
+});
+stage.addEventListener('click', (e) => show(current + (e.clientX < window.innerWidth / 3 ? -1 : 1)));
+window.addEventListener('resize', fit);
+setTimeout(() => { hint.style.display = 'none'; }, 6000);
+
+const match = location.hash.match(/slide-(\d+)/);
+fit();
+show(match ? Number(match[1]) - 1 : 0);
+</script>
+</body>
+</html>
