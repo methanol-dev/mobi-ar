@@ -107,7 +107,7 @@ export function App() {
 
       {/* Phones: keep the one primary action reachable by thumb at all times */}
       {canActivateAR && (
-        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-white/95 backdrop-blur px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+        <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-white px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
           <ArButton onClick={handleActivateAR} />
         </div>
       )}
