@@ -1,4 +1,4 @@
-import { AlertTriangle, Check, Copy, Maximize2 } from 'lucide-react';
+import { AlertTriangle, Check, Copy, Maximize2, Upload } from 'lucide-react';
 import { ArButton } from '@/components/ArButton';
 import type { ArScale, SofaDimensions } from '@/components/SofaArViewer';
 import { getVariantMeta, SOFA } from '@/data/sofa';
@@ -8,6 +8,8 @@ import type { DeviceEnvironment } from '@/utils/deviceEnv';
 
 interface ProductPanelProps {
   env: DeviceEnvironment;
+  /** File name of the GLB the user picked; null while the default sofa is shown. */
+  customModelName: string | null;
   variants: string[];
   color: string | null;
   onColorChange: (variant: string) => void;
@@ -20,14 +22,25 @@ interface ProductPanelProps {
   onActivateAR: () => void;
   shareUrl: string;
   onOpenQrModal: () => void;
+  maxUploadMb: number;
+  uploadError: string | null;
+  onSelectFile: (file: File) => void;
+  onUseSofa: () => void;
 }
 
 function formatMeters(value: number): string {
   return `${value.toFixed(2).replace('.', ',')} m`;
 }
 
+/** Furniture-sized objects sit between a few centimetres and a few metres; anything else is likely a unit mismatch. */
+function hasOddSize(dimensions: SofaDimensions): boolean {
+  const largest = Math.max(dimensions.widthM, dimensions.heightM, dimensions.depthM);
+  return largest > 5 || largest < 0.05;
+}
+
 export function ProductPanel({
   env,
+  customModelName,
   variants,
   color,
   onColorChange,
@@ -39,7 +52,13 @@ export function ProductPanel({
   onActivateAR,
   shareUrl,
   onOpenQrModal,
+  maxUploadMb,
+  uploadError,
+  onSelectFile,
+  onUseSofa,
 }: ProductPanelProps) {
+  const isCustom = customModelName !== null;
+  const thing = isCustom ? 'mô hình' : 'sofa';
   const isDesktop = env.platform === 'desktop';
   const qrDataUrl = useQrDataUrl(shareUrl, isDesktop, 352);
   const { copied, copy } = useCopyLink(shareUrl);
@@ -49,17 +68,23 @@ export function ProductPanel({
     <div className="space-y-7">
       {/* Product */}
       <div className="space-y-2">
-        <h1 className="text-3xl lg:text-4xl font-bold tracking-tight text-ink">{SOFA.name}</h1>
-        <p className="text-base text-muted leading-relaxed">{SOFA.tagline}</p>
+        <h1 className="text-3xl lg:text-4xl font-bold tracking-tight text-ink break-words">
+          {customModelName ?? SOFA.name}
+        </h1>
+        <p className="text-base text-muted leading-relaxed">
+          {isCustom
+            ? 'Model do bạn chọn. File chỉ nằm trên máy này và sẽ mất khi tải lại trang.'
+            : SOFA.tagline}
+        </p>
       </div>
 
-      {/* Colour */}
-      <div className="space-y-3">
+      {/* Colour: an uploaded model only gets swatches if the file ships material variants */}
+      <div className={`space-y-3 ${isCustom && variants.length === 0 ? 'hidden' : ''}`}>
         <p className="text-base text-ink">
           <span className="text-muted">Màu: </span>
           <span className="font-semibold">{color ? getVariantMeta(color).label : 'đang tải…'}</span>
         </p>
-        <div className="flex flex-wrap gap-3" role="group" aria-label="Chọn màu sofa">
+        <div className="flex flex-wrap gap-3" role="group" aria-label={`Chọn màu ${thing}`}>
           {variants.map((variant) => {
             const meta = getVariantMeta(variant);
             const active = color === variant;
@@ -101,6 +126,16 @@ export function ProductPanel({
         </dl>
       )}
 
+      {isCustom && dimensions && hasOddSize(dimensions) && (
+        <p className="flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-base text-amber-900 leading-relaxed">
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
+          <span>
+            Kích thước đọc được trông bất thường, có thể model không dựng theo mét. Khi vào AR hãy chụm hai ngón để
+            chỉnh lại cỡ.
+          </span>
+        </p>
+      )}
+
       {/* View in your room */}
       <div className="rounded-3xl bg-white border border-line p-5 lg:p-6 space-y-4">
         <h2 className="text-xl font-semibold text-ink">Xem trong phòng của bạn</h2>
@@ -111,7 +146,7 @@ export function ProductPanel({
           <>
             {/* Floor detection is done by ARKit / ARCore, not by this page: all we can do is coach the user */}
             <div className="space-y-2 text-base text-muted leading-relaxed">
-              <p className="text-ink font-medium">Để sofa bám sàn và không bị trôi:</p>
+              <p className="text-ink font-medium">Để {thing} bám sàn và không bị trôi:</p>
               <ul className="list-disc pl-5 space-y-1">
                 <li>Bật đủ đèn trong phòng.</li>
                 <li>Hướng camera xuống sàn, rê máy chậm qua lại vài giây.</li>
@@ -141,12 +176,26 @@ export function ProductPanel({
                   <div className="w-36 h-36 bg-paper animate-pulse rounded-lg" />
                 )}
               </button>
-              <ol className="space-y-2 text-base text-ink leading-snug list-decimal pl-5">
-                <li>Mở camera điện thoại và quét mã này.</li>
-                <li>Bấm “Xem trong phòng của bạn”.</li>
-                <li>Hướng camera xuống sàn.</li>
-              </ol>
+              {isCustom ? (
+                <ol className="space-y-2 text-base text-ink leading-snug list-decimal pl-5">
+                  <li>Quét mã để mở trang này trên điện thoại.</li>
+                  <li>Bấm “Chọn file .glb” và chọn lại file ngay trên điện thoại.</li>
+                  <li>Bấm “Xem trong phòng của bạn”.</li>
+                </ol>
+              ) : (
+                <ol className="space-y-2 text-base text-ink leading-snug list-decimal pl-5">
+                  <li>Mở camera điện thoại và quét mã này.</li>
+                  <li>Bấm “Xem trong phòng của bạn”.</li>
+                  <li>Hướng camera xuống sàn.</li>
+                </ol>
+              )}
             </div>
+
+            {isCustom && (
+              <p className="text-base text-muted leading-relaxed">
+                Mã QR chỉ mở trang, không mang theo file: model bạn chọn đang nằm trên máy tính này.
+              </p>
+            )}
 
             <div className="flex flex-wrap gap-3">
               <button
@@ -190,7 +239,9 @@ export function ProductPanel({
                     ? 'Trang đang chạy HTTP. Hãy mở bằng link HTTPS để dùng AR.'
                     : env.platform === 'ios'
                       ? 'Trình duyệt này chưa mở được AR. Hãy mở link bằng Safari.'
-                      : 'Máy này chưa mở được AR. Hãy dùng Chrome và cài Google Play Services for AR.'}
+                      : isCustom
+                        ? 'Với file tự chọn, máy Android cần Chrome mở được AR ngay trong trang (WebXR) và máy này chưa có. Sofa mẫu vẫn có thể xem bằng AR.'
+                        : 'Máy này chưa mở được AR. Hãy dùng Chrome và cài Google Play Services for AR.'}
               </span>
             </p>
             <button
@@ -227,6 +278,51 @@ export function ProductPanel({
         </label>
       </div>
 
+      {/* Secondary action: try your own GLB. The file never leaves this device. */}
+      <div className="rounded-3xl bg-white border border-line p-5 lg:p-6 space-y-4">
+        <div className="space-y-1">
+          <h2 className="text-xl font-semibold text-ink">Thử model của bạn</h2>
+          <p className="text-base text-muted leading-relaxed">
+            Chọn một file .glb (tối đa {maxUploadMb} MB) để xem 3D và đặt vào phòng. File không được gửi đi đâu cả.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-3">
+          <label className="min-h-[48px] inline-flex items-center gap-2 px-5 rounded-xl border border-line bg-white hover:bg-paper text-ink text-base font-medium transition-colors cursor-pointer focus-within:border-brand">
+            <Upload className="w-5 h-5" />
+            <span>{isCustom ? 'Chọn file khác' : 'Chọn file .glb'}</span>
+            <input
+              type="file"
+              // Phones often report no MIME type for .glb, so the real check is done on the file's first bytes
+              accept=".glb,model/gltf-binary,application/octet-stream"
+              className="sr-only"
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                // Reset so picking the same file again still fires a change event
+                event.target.value = '';
+                if (file) onSelectFile(file);
+              }}
+            />
+          </label>
+          {isCustom && (
+            <button
+              type="button"
+              onClick={onUseSofa}
+              className="min-h-[48px] inline-flex items-center px-5 rounded-xl border border-line bg-white hover:bg-paper text-ink text-base font-medium transition-colors"
+            >
+              Quay lại sofa mẫu
+            </button>
+          )}
+        </div>
+
+        {uploadError && (
+          <p role="alert" className="flex items-start gap-2.5 rounded-xl bg-amber-50 border border-amber-200 p-3.5 text-base text-amber-900 leading-relaxed">
+            <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5 text-amber-600" />
+            <span>{uploadError}</span>
+          </p>
+        )}
+      </div>
+
       {/* Technical details, collapsed by default: for the presenter, not the shopper */}
       <details className="rounded-2xl border border-line bg-white/60 px-5 py-4 text-base text-muted">
         <summary className="cursor-pointer font-medium text-ink">Thông tin kỹ thuật</summary>
@@ -242,7 +338,9 @@ export function ProductPanel({
             {env.platform === 'ios'
               ? 'AR Quick Look (USDZ tạo trên máy)'
               : env.platform === 'android'
-                ? 'WebXR, dự phòng Scene Viewer'
+                ? isCustom
+                  ? 'Chỉ WebXR (Scene Viewer không đọc được file tự chọn)'
+                  : 'WebXR, dự phòng Scene Viewer'
                 : 'Không có, dùng mã QR'}
           </dd>
           <dt>Thư viện</dt>

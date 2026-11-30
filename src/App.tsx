@@ -8,6 +8,14 @@ import { SOFA } from '@/data/sofa';
 import { detectDeviceEnvironment } from '@/utils/deviceEnv';
 
 const COLOR_PARAM = 'color';
+const MAX_UPLOAD_MB = 40;
+const GLB_MAGIC = 'glTF';
+
+interface CustomModel {
+  /** Blob URL: only valid in this tab, on this device. */
+  url: string;
+  name: string;
+}
 
 function readColorFromUrl(): string | null {
   if (typeof window === 'undefined') return null;
@@ -17,6 +25,7 @@ function readColorFromUrl(): string | null {
 export function App() {
   const env = useMemo(() => detectDeviceEnvironment(), []);
   const viewerRef = useRef<SofaArViewerHandle>(null);
+  const objectUrlRef = useRef<string | null>(null);
 
   // null until the model has loaded: variants, size and AR capability all come from the GLB / device
   const [model, setModel] = useState<ModelInfo | null>(null);
@@ -24,6 +33,9 @@ export function App() {
   const [arScale, setArScale] = useState<ArScale>('fixed');
   const [arFailed, setArFailed] = useState(false);
   const [qrModalOpen, setQrModalOpen] = useState(false);
+  // A GLB picked by the user; null means the default sofa
+  const [customModel, setCustomModel] = useState<CustomModel | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleModelReady = useCallback((info: ModelInfo) => {
     setModel(info);
@@ -35,16 +47,69 @@ export function App() {
   const handleActivateAR = useCallback(() => viewerRef.current?.activateAR(), []);
   const handleCloseQrModal = useCallback(() => setQrModalOpen(false), []);
 
-  // The chosen colour lives in the URL so the QR code carries it over to the phone
+  const releaseObjectUrl = () => {
+    if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
+    objectUrlRef.current = null;
+  };
+
+  const handleSelectFile = useCallback(async (file: File) => {
+    setUploadError(null);
+
+    const sizeMb = file.size / (1024 * 1024);
+    if (sizeMb > MAX_UPLOAD_MB) {
+      setUploadError(
+        `File nặng ${sizeMb.toFixed(0)} MB, vượt giới hạn ${MAX_UPLOAD_MB} MB. File lớn dễ làm treo điện thoại.`
+      );
+      return;
+    }
+
+    // Every binary glTF starts with the ASCII bytes "glTF"; the extension alone proves nothing
+    let magic = '';
+    try {
+      magic = await file.slice(0, 4).text();
+    } catch {
+      // Falls through to the invalid-file message
+    }
+    if (magic !== GLB_MAGIC) {
+      setUploadError('Đây không phải file GLB hợp lệ. Hãy chọn file có đuôi .glb.');
+      return;
+    }
+
+    releaseObjectUrl();
+    const url = URL.createObjectURL(file);
+    objectUrlRef.current = url;
+
+    setModel(null);
+    setArFailed(false);
+    setColor(null);
+    // Uploaded models are often not authored in metres, so let the user resize them in AR
+    setArScale('auto');
+    setCustomModel({ url, name: file.name });
+  }, []);
+
+  const handleUseSofa = useCallback(() => {
+    releaseObjectUrl();
+    setUploadError(null);
+    setModel(null);
+    setArFailed(false);
+    setColor(readColorFromUrl());
+    setArScale('fixed');
+    setCustomModel(null);
+  }, []);
+
+  const isCustom = customModel !== null;
+
+  // The chosen sofa colour lives in the URL so the QR code carries it over to the phone.
+  // An uploaded model cannot be shared this way: the URL always points at the sofa.
   const shareUrl = useMemo(() => {
     const url = new URL(env.currentUrl);
-    if (color) url.searchParams.set(COLOR_PARAM, color);
+    if (color && !isCustom) url.searchParams.set(COLOR_PARAM, color);
     return url.toString();
-  }, [env.currentUrl, color]);
+  }, [env.currentUrl, color, isCustom]);
 
   useEffect(() => {
-    if (color) window.history.replaceState(null, '', shareUrl);
-  }, [color, shareUrl]);
+    if (color && !isCustom) window.history.replaceState(null, '', shareUrl);
+  }, [color, isCustom, shareUrl]);
 
   const canActivateAR = model ? model.canActivateAR : null;
 
@@ -63,20 +128,25 @@ export function App() {
         }`}
       >
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <section className="lg:col-span-7" aria-label="Sofa 3D">
+          <section className="lg:col-span-7" aria-label="Mô hình 3D">
             <SofaArViewer
               ref={viewerRef}
               platform={env.platform}
+              src={customModel?.url ?? SOFA.modelUrl}
+              modelName={customModel?.name ?? SOFA.name}
+              isCustom={isCustom}
               variantName={color}
               arScale={arScale}
               onModelReady={handleModelReady}
               onArStatus={handleArStatus}
+              onUseDefaultModel={handleUseSofa}
             />
           </section>
 
           <section className="lg:col-span-5" aria-label="Thông tin sản phẩm">
             <ProductPanel
               env={env}
+              customModelName={customModel?.name ?? null}
               variants={model?.variants ?? []}
               color={color}
               onColorChange={setColor}
@@ -88,6 +158,10 @@ export function App() {
               onActivateAR={handleActivateAR}
               shareUrl={shareUrl}
               onOpenQrModal={() => setQrModalOpen(true)}
+              maxUploadMb={MAX_UPLOAD_MB}
+              uploadError={uploadError}
+              onSelectFile={handleSelectFile}
+              onUseSofa={handleUseSofa}
             />
           </section>
         </div>
@@ -96,7 +170,7 @@ export function App() {
       <footer className="border-t border-line py-5 text-sm text-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <p>
-            Model 3D: {SOFA.credit},{' '}
+            Model 3D sofa: {SOFA.credit},{' '}
             <a href={SOFA.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-ink">
               {SOFA.licenseName}
             </a>

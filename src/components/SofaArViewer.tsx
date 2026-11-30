@@ -2,7 +2,7 @@ import type { ModelViewerElement } from '@google/model-viewer';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AlertTriangle, Pause, Play, RotateCcw } from 'lucide-react';
-import { getVariantMeta, SOFA, STAGE_BACKGROUND } from '@/data/sofa';
+import { getVariantMeta, STAGE_BACKGROUND } from '@/data/sofa';
 import type { DevicePlatform } from '@/utils/deviceEnv';
 
 declare global {
@@ -53,17 +53,23 @@ export interface SofaArViewerHandle {
 
 interface SofaArViewerProps {
   platform: DevicePlatform;
+  /** Model URL: the bundled sofa, or a blob URL of a GLB the user picked. */
+  src: string;
+  modelName: string;
+  /** True when `src` is a user-picked file rather than the bundled sofa. */
+  isCustom: boolean;
   variantName: string | null;
   arScale: ArScale;
   /** Both callbacks must be stable references: they are dependencies of the listener effect. */
   onModelReady: (info: ModelInfo) => void;
   onArStatus: (failed: boolean) => void;
+  onUseDefaultModel: () => void;
 }
 
 const DEFAULT_ORBIT = '32deg 74deg 105%';
 
 export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(function SofaArViewer(
-  { platform, variantName, arScale, onModelReady, onArStatus },
+  { platform, src, modelName, isCustom, variantName, arScale, onModelReady, onArStatus, onUseDefaultModel },
   ref
 ) {
   const viewerRef = useRef<ModelViewerElement | null>(null);
@@ -97,6 +103,13 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
     };
   }, []);
 
+  // A new model starts from a clean loading state
+  useEffect(() => {
+    setModelLoaded(false);
+    setProgress(0);
+    setViewerError(null);
+  }, [src]);
+
   useEffect(() => {
     const el = viewerRef.current;
     if (!el || !moduleReady) return;
@@ -129,7 +142,11 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
     };
 
     const handleError = () => {
-      setViewerError('Không tải được mô hình sofa. Hãy kiểm tra kết nối mạng rồi thử lại.');
+      setViewerError(
+        isCustom
+          ? 'Không đọc được file này. File có thể bị hỏng hoặc dùng tính năng mà trình xem chưa hỗ trợ.'
+          : 'Không tải được mô hình sofa. Hãy kiểm tra kết nối mạng rồi thử lại.'
+      );
     };
 
     const handleArStatus = (event: Event) => {
@@ -149,7 +166,7 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
       el.removeEventListener('error', handleError);
       el.removeEventListener('ar-status', handleArStatus);
     };
-  }, [moduleReady, onModelReady, onArStatus]);
+  }, [moduleReady, isCustom, onModelReady, onArStatus]);
 
   const handleResetView = () => {
     const el = viewerRef.current;
@@ -170,10 +187,11 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
         ref={(node) => {
           viewerRef.current = node as ModelViewerElement | null;
         }}
-        src={SOFA.modelUrl}
-        alt={`${SOFA.name} dạng 3D, có thể xoay và đặt vào phòng bằng AR`}
+        src={src}
+        alt={`${modelName} dạng 3D, có thể xoay và đặt vào phòng bằng AR`}
         ar
-        ar-modes="webxr scene-viewer quick-look"
+        // Scene Viewer is a separate app that downloads the model itself, so it cannot open a blob URL
+        ar-modes={isCustom ? 'webxr quick-look' : 'webxr scene-viewer quick-look'}
         ar-scale={arScale}
         ar-placement="floor"
         xr-environment
@@ -234,7 +252,7 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
       {/* Loading overlay */}
       {!modelLoaded && !viewerError && (
         <div className="absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-white/90 p-6 text-center pointer-events-none">
-          <p className="text-base font-semibold text-ink">Đang tải sofa 3D{progress > 0 ? ` · ${progress}%` : '…'}</p>
+          <p className="text-base font-semibold text-ink">Đang tải {isCustom ? 'mô hình' : 'sofa'} 3D{progress > 0 ? ` · ${progress}%` : '…'}</p>
           <div className="w-56 h-2 rounded-full bg-line overflow-hidden">
             <div
               className="h-full bg-brand transition-all duration-150"
@@ -251,14 +269,14 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
           className="absolute inset-0 z-30 flex flex-col items-center justify-center gap-3 p-6 text-center bg-white"
         >
           <AlertTriangle className="w-10 h-10 text-amber-600" />
-          <p className="text-lg font-semibold text-ink">Không mở được sofa 3D</p>
+          <p className="text-lg font-semibold text-ink">Không mở được {isCustom ? 'mô hình' : 'sofa'} 3D</p>
           <p className="text-base text-muted max-w-sm">{viewerError}</p>
           <button
             type="button"
-            onClick={() => window.location.reload()}
+            onClick={isCustom ? onUseDefaultModel : () => window.location.reload()}
             className="mt-2 min-h-[48px] px-6 rounded-xl bg-brand hover:bg-brand-dark text-white text-base font-semibold transition-colors"
           >
-            Tải lại trang
+            {isCustom ? 'Quay lại sofa mẫu' : 'Tải lại trang'}
           </button>
         </div>
       )}

@@ -41,6 +41,7 @@ The page is a product page for a shopper, not a developer dashboard: light theme
 - **`model`** (`ModelInfo | null`) — variants, real-world dimensions and `canActivateAR`, reported once by `SofaArViewer` when the GLB has loaded. `null` means "still loading", which is why `canActivateAR` is `boolean | null` downstream.
 - **`color`** — the selected material variant. It is read from the `?color=` query parameter on startup, validated against the model's variants on load, and written back with `history.replaceState`. `shareUrl` (used by both QR codes and the copy-link buttons) is built from it, so a colour picked on the desktop carries over to the phone that scans the QR.
 - **`arScale`**, **`arFailed`**, **`qrModalOpen`** — plain UI state.
+- **`customModel`** (`{ url, name } | null`) — a GLB the user picked in "Thử model của bạn"; `null` means the bundled sofa. The file is validated in `App` (size limit, `glTF` magic bytes), turned into a blob URL and passed to `SofaArViewer` as `src`; nothing is uploaded. The blob URL is revoked in the select/reset handlers (not in an effect cleanup, which StrictMode would run too early). While a custom model is shown: `arScale` defaults to `auto`, the colour is not written to the URL, and `shareUrl` / the QR code still point at the sofa page because a blob URL cannot be shared across devices.
 
 ### `SofaArViewer` and the `<model-viewer>` web component
 
@@ -52,7 +53,7 @@ The page is a product page for a shopper, not a developer dashboard: light theme
 - AR is started through the forwarded ref handle (`activateAR()`), called from `ArButton`'s click handler. It must stay inside a user gesture. The `<span slot="ar-button" hidden>` child exists only to suppress model-viewer's default AR icon.
 - `ArButton` is rendered in two places for the same action: a sticky bottom bar on small screens (`App`) and inside `ProductPanel` on large ones. They are mutually exclusive by breakpoint (`lg`).
 - Boolean attributes are passed as `value || undefined` (e.g. `auto-rotate`) so that false removes the attribute instead of rendering `"false"`.
-- `ar-modes="webxr scene-viewer quick-look"`, `ar-placement="floor"`, and `ar-scale` (`fixed` = true 1:1 metres, the default; `auto` = user can pinch-scale). iOS has no USDZ asset — model-viewer converts the GLB to USDZ on device for Quick Look.
+- `ar-modes="webxr scene-viewer quick-look"`, `ar-placement="floor"`, and `ar-scale` (`fixed` = true 1:1 metres, the default; `auto` = user can pinch-scale). iOS has no USDZ asset — model-viewer converts the GLB to USDZ on device for Quick Look. For a user-picked file `ar-modes` drops `scene-viewer`: Scene Viewer is a separate app that fetches the model itself and cannot read a blob URL, so Android phones without WebXR report "AR unavailable" for custom files instead of failing after the tap.
 - model-viewer's built-in progress bar is hidden in `src/index.css`; the loading and error overlays are React.
 
 ### Product data and colours
