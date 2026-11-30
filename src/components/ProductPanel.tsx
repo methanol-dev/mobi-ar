@@ -109,9 +109,15 @@ export function ProductPanel({
 
         {canActivateAR === true && (
           <>
-            <p className="text-base text-muted leading-relaxed">
-              Hướng camera xuống sàn, sofa sẽ hiện ra ngay trong phòng.
-            </p>
+            {/* Floor detection is done by ARKit / ARCore, not by this page: all we can do is coach the user */}
+            <div className="space-y-2 text-base text-muted leading-relaxed">
+              <p className="text-ink font-medium">Để sofa bám sàn và không bị trôi:</p>
+              <ul className="list-disc pl-5 space-y-1">
+                <li>Bật đủ đèn trong phòng.</li>
+                <li>Hướng camera xuống sàn, rê máy chậm qua lại vài giây.</li>
+                <li>Sàn bóng hoặc trơn một màu khó nhận hơn: hãy hướng vào chỗ có thảm, vân gạch hoặc chân đồ vật.</li>
+              </ul>
+            </div>
             {/* On phones the same button also sits in the sticky bar at the bottom of the screen */}
             <div className="hidden lg:block">
               <ArButton onClick={onActivateAR} />
