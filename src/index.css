@@ -3,36 +3,17 @@
 @tailwind utilities;
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   min-height: 100vh;
-  background-color: #09090b;
+  background-color: #f4f1ea;
   overflow-x: hidden;
 }
 
-/* Tùy chỉnh thanh cuộn */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: #09090b;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #27272a;
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
-}
-
-/* Thanh tiến trình của model-viewer được tùy biến lại ở layer React */
+/* model-viewer's own progress bar is replaced by the React loading overlay */
 model-viewer::part(default-progress-bar) {
   display: none;
 }

@@ -23,37 +23,50 @@ npm run tunnel   # cloudflared quick tunnel -> public HTTPS URL for localhost:51
 
 ## Testing AR needs HTTPS on a real phone
 
-AR (WebXR, Scene Viewer, Quick Look) only works in a secure context on an actual mobile device, so `http://<LAN-IP>:5173` is not enough. The intended loop is: `npm run dev` + `npm run tunnel`, open the `trycloudflare.com` URL on the desktop, then scan the in-app QR code with the phone. The QR always encodes `window.location.href`, so it is only useful when the desktop page itself is opened through the tunnel URL.
+AR (WebXR, Scene Viewer, Quick Look) only works in a secure context on an actual mobile device, so `http://<LAN-IP>:5173` is not enough. The intended loop is: `npm run dev` + `npm run tunnel`, open the `trycloudflare.com` URL on the desktop, then scan the in-app QR code with the phone. The QR encodes the page's own URL, so it is only useful when the desktop page itself is opened through the tunnel URL.
 
 `allowedHosts: true` in `vite.config.ts` (both `server` and `preview`) is what lets the tunnel hostname through Vite's host check — do not remove it.
 
-On desktop, `canActivateAR` is always false; the app's expected behaviour there is the 3D viewer plus the QR fallback, not an AR button.
+On desktop, `canActivateAR` is always false; the expected behaviour there is the 3D viewer plus the QR block, not an AR button. A successful build says nothing about AR: any change touching `SofaArViewer` or the AR button has to be re-tested on a real iPhone and Android phone.
+
+## Design intent
+
+The page is a product page for a shopper, not a developer dashboard: light theme, body text at 16px or larger, tap targets at least 48px, and exactly one primary action ("Xem trong phòng của bạn"). Developer-facing facts (protocol, AR mode, library) live only inside the collapsed "Thông tin kỹ thuật" `<details>`. Keep new UI inside those rules. Theme tokens (`paper`, `ink`, `muted`, `line`, `brand`) are defined in `tailwind.config.js`.
 
 ## Architecture
 
-`src/App.tsx` owns the three pieces of shared state and passes them down; there is no router or state library.
+`src/App.tsx` owns all shared state and passes it down; there is no router or state library.
 
-- **`env`** — `detectDeviceEnvironment()` (`src/utils/deviceEnv.ts`) is run once and memoised. It does UA sniffing for platform (`ios` / `android` / `desktop`, including iPadOS reporting as `MacIntel`), in-app WebViews (Zalo, Facebook/Messenger, Instagram, LINE, TikTok), iOS non-Safari browsers, and HTTPS/localhost. Every warning banner, HTTPS badge, and platform-specific message in the app derives from this object — add new environment checks here rather than in components.
-- **`canActivateAR`** — produced by `SofaArViewer` (read from the `<model-viewer>` element on its `load` event) and lifted to `App` through `onArCapabilityChange`, so `MobileGuideCard` can show AR readiness. `onArCapabilityChange` is in the dependency list of the effect that binds the element listeners, so it must stay a stable reference (currently the `useState` setter).
-- **`qrModalOpen`** — one `QrShareModal` instance in `App`, opened from the header, the viewer toolbar, the viewer's non-AR fallback CTA, and the guide card.
+- **`env`** — `detectDeviceEnvironment()` (`src/utils/deviceEnv.ts`) runs once and is memoised. It does UA sniffing for platform (`ios` / `android` / `desktop`, including iPadOS reporting as `MacIntel`), in-app WebViews (Zalo, Facebook/Messenger, Instagram, LINE, TikTok) and HTTPS/localhost. Every platform-specific message derives from this object — add new environment checks here rather than in components.
+- **`model`** (`ModelInfo | null`) — variants, real-world dimensions and `canActivateAR`, reported once by `SofaArViewer` when the GLB has loaded. `null` means "still loading", which is why `canActivateAR` is `boolean | null` downstream.
+- **`color`** — the selected material variant. It is read from the `?color=` query parameter on startup, validated against the model's variants on load, and written back with `history.replaceState`. `shareUrl` (used by both QR codes and the copy-link buttons) is built from it, so a colour picked on the desktop carries over to the phone that scans the QR.
+- **`arScale`**, **`arFailed`**, **`qrModalOpen`** — plain UI state.
 
 ### `SofaArViewer` and the `<model-viewer>` web component
 
-`src/components/SofaArViewer.tsx` is the core of the app and the only place that talks to model-viewer:
+`src/components/SofaArViewer.tsx` is the only place that talks to model-viewer:
 
-- `@google/model-viewer` is loaded with a dynamic `import()` inside an effect (it becomes its own chunk and registers the custom element). Element event listeners are only attached once `moduleReady` is true.
+- `@google/model-viewer` is loaded with a dynamic `import()` inside an effect (its own chunk; registers the custom element). Element listeners are attached only once `moduleReady` is true.
 - The `<model-viewer>` JSX typing is a hand-written `declare global { namespace JSX { ... } }` block at the top of the file. Any new attribute used in JSX must be added there or the build fails.
-- Interaction is via DOM events on a ref, not React props: `progress`, `load`, `error`, `ar-status`. On `load` the component reads `availableVariants`, `canActivateAR`, and `getDimensions()` from the element.
-- Colour options are not defined in code: they are the `KHR_materials_variants` baked into `sofa.glb`. `VARIANT_META` only maps those variant names to a Vietnamese label and swatch colour; names missing from the map fall back to the raw name. Replacing the GLB means updating `VARIANT_META` to match.
+- Interaction is via DOM events on a ref, not React props: `progress`, `load`, `error`, `ar-status`. `onModelReady` and `onArStatus` are dependencies of the listener effect, so `App` passes them as `useCallback` references — keep them stable.
+- AR is started through the forwarded ref handle (`activateAR()`), called from `ArButton`'s click handler. It must stay inside a user gesture. The `<span slot="ar-button" hidden>` child exists only to suppress model-viewer's default AR icon.
+- `ArButton` is rendered in two places for the same action: a sticky bottom bar on small screens (`App`) and inside `ProductPanel` on large ones. They are mutually exclusive by breakpoint (`lg`).
 - Boolean attributes are passed as `value || undefined` (e.g. `auto-rotate`) so that false removes the attribute instead of rendering `"false"`.
-- AR entry uses model-viewer's `slot="ar-button"` child, which the library shows only when AR is available. The separate "scan QR" CTA is rendered by React when `modelLoaded && !canActivateAR`; the two are meant to be mutually exclusive in the same screen position.
 - `ar-modes="webxr scene-viewer quick-look"`, `ar-placement="floor"`, and `ar-scale` (`fixed` = true 1:1 metres, the default; `auto` = user can pinch-scale). iOS has no USDZ asset — model-viewer converts the GLB to USDZ on device for Quick Look.
-- model-viewer's built-in progress bar is hidden in `src/index.css` (`model-viewer::part(default-progress-bar)`); the loading and error overlays are React. The loading overlay text hard-codes the model size ("3.14 MB") — update it if the model changes.
+- model-viewer's built-in progress bar is hidden in `src/index.css`; the loading and error overlays are React.
+
+### Product data and colours
+
+`src/data/sofa.ts` holds the product copy, model URL, credit line and `VARIANT_META`. Colour options are not defined in code: they are the `KHR_materials_variants` baked into `sofa.glb`. `VARIANT_META` only maps those variant names to a Vietnamese label and swatch colour; unknown names fall back to the raw name. Replacing the GLB means updating this file.
+
+### `ProductPanel`
+
+Renders one of three "view in your room" states from `canActivateAR` and `env`: AR available (button), desktop (QR code, steps, HTTP warning), or phone without AR (reason and a copy-link button — in-app browser, HTTP, or unsupported device).
 
 ### QR code
 
-`src/hooks/useQrDataUrl.ts` generates the QR as a data URL locally with the `qrcode` package (no external QR service). It is used at two sizes: the inline card in `MobileGuideCard` and the enlarged `QrShareModal`.
+`src/hooks/useQrDataUrl.ts` generates the QR as a data URL locally with the `qrcode` package (no external QR service). It is used inline in `ProductPanel` and enlarged in `QrShareModal`, which is sized for scanning from a projector and closes on Escape.
 
 ## Static assets
 
-`MODEL_URL` is `/models/sofa.glb`, served from `public/models/`. `dist/` is build output (git-ignored) and contains a copy — edit the one in `public/`.
+The model is served from `public/models/`. `dist/` is build output (git-ignored) and contains a copy — edit the one in `public/`. `docs/slides.html` is a standalone export of the seminar deck, not part of the app.
