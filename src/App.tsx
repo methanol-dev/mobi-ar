@@ -170,10 +170,12 @@ export function App() {
       <footer className="border-t border-line py-5 text-sm text-muted">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <p>
-            Model 3D sofa: {SOFA.credit},{' '}
+            {/* CC BY attribution for the bundled sofa only; a user-picked file is not covered by it */}
+            Sofa mẫu: {SOFA.credit},{' '}
             <a href={SOFA.licenseUrl} target="_blank" rel="noreferrer" className="underline hover:text-ink">
               {SOFA.licenseName}
             </a>
+            {isCustom && <span>. Model đang xem là file bạn tự chọn, không thuộc ghi công này.</span>}
           </p>
         </div>
       </footer>
