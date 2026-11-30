@@ -7,10 +7,10 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#F4F1EA',
+        paper: '#F3F4F6',
         ink: '#17211E',
-        muted: '#56625D',
-        line: '#DDD7CA',
+        muted: '#535B63',
+        line: '#D9DDE1',
         brand: {
           DEFAULT: '#0F7A5A',
           dark: '#0B5F46',

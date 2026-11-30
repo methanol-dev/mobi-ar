@@ -2,7 +2,7 @@ import type { ModelViewerElement } from '@google/model-viewer';
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { AlertTriangle, Pause, Play, RotateCcw } from 'lucide-react';
-import { SOFA } from '@/data/sofa';
+import { getVariantMeta, SOFA, STAGE_BACKGROUND } from '@/data/sofa';
 import type { DevicePlatform } from '@/utils/deviceEnv';
 
 declare global {
@@ -159,6 +159,8 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
     el.resetTurntableRotation(0);
   };
 
+  const stageTone = variantName ? getVariantMeta(variantName).stage : 'light';
+
   const iconButtonClass =
     'w-12 h-12 inline-flex items-center justify-center rounded-full bg-white/90 hover:bg-white border border-line text-ink shadow-sm backdrop-blur transition-colors';
 
@@ -189,7 +191,7 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
         style={{
           width: '100%',
           height: '100%',
-          background: 'radial-gradient(circle at 50% 40%, #ffffff 0%, #ece7db 100%)',
+          background: STAGE_BACKGROUND[stageTone],
         }}
       >
         {/* Empty slot hides model-viewer's default AR icon; AR is started via activateAR() from the page's own button */}
@@ -220,7 +222,11 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
 
       {/* Interaction hint */}
       {modelLoaded && (
-        <p className="absolute bottom-4 inset-x-0 z-10 text-center text-sm text-muted pointer-events-none">
+        <p
+          className={`absolute bottom-4 inset-x-0 z-10 text-center text-sm pointer-events-none ${
+            stageTone === 'dark' ? 'text-white/80' : 'text-muted'
+          }`}
+        >
           {platform === 'desktop' ? 'Kéo để xoay · Lăn chuột để phóng to' : 'Vuốt để xoay · Chụm hai ngón để phóng to'}
         </p>
       )}
