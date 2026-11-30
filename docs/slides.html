@@ -95,6 +95,33 @@ p { font-size: 30px; line-height: 1.45; }
 .cover-meta .k { font-size: 24px; letter-spacing: 2px; color: #2FBF8F; font-weight: 600; margin-bottom: 8px; }
 .cover-meta .v { font-size: 30px; color: #F4F1EA; }
 
+.cover-text { width: 1080px; }
+.phone {
+  position: absolute;
+  left: 1300px;
+  top: 150px;
+  width: 400px;
+  height: 640px;
+  box-sizing: border-box;
+  border: 10px solid #2A3A35;
+  border-radius: 56px;
+  background: #17211E;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.phone .pill {
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #0E1513;
+  background: #2FBF8F;
+  padding: 14px 28px;
+  border-radius: 28px;
+  margin-top: 56px;
+}
+
 /* Flow */
 .flow { display: flex; gap: 20px; align-items: stretch; }
 .flow .arr { width: 56px; height: 28px; flex: none; align-self: center; }
@@ -185,16 +212,34 @@ section:not(.active) { display: none; }
 <body>
 <div id="stage">
 <section id="cover" class="dark" data-transition="fade">
-<p class="eyebrow">TASK 03 · 3D DECOR NỘI THẤT · AR TRÊN ĐIỆN THOẠI</p>
-<h1>Đặt sofa vào phòng thật<br>bằng điện thoại</h1>
+<div class="phone">
+<svg aria-label="Minh hoạ: sofa hiện trong khung ngắm AR trên màn hình điện thoại" width="320" height="220" viewBox="0 0 320 220">
+<ellipse cx="160" cy="196" rx="132" ry="12" fill="#0E1513"/>
+<rect x="40" y="40" width="240" height="96" rx="24" fill="#2FBF8F"/>
+<rect x="16" y="86" width="54" height="86" rx="20" fill="#25A47A"/>
+<rect x="250" y="86" width="54" height="86" rx="20" fill="#25A47A"/>
+<rect x="58" y="114" width="204" height="58" rx="16" fill="#58D9AE"/>
+<rect x="54" y="170" width="10" height="20" fill="#B9C9C3"/>
+<rect x="256" y="170" width="10" height="20" fill="#B9C9C3"/>
+<path d="M8 28V8H28" fill="none" stroke="#F4F1EA" stroke-width="4"/>
+<path d="M292 8H312V28" fill="none" stroke="#F4F1EA" stroke-width="4"/>
+<path d="M8 192V212H28" fill="none" stroke="#F4F1EA" stroke-width="4"/>
+<path d="M312 192V212H292" fill="none" stroke="#F4F1EA" stroke-width="4"/>
+</svg>
+<p class="pill">Xem trong phòng</p>
+</div>
+<div class="cover-text">
+<p class="eyebrow">TASK 03 · 3D DECOR NỘI THẤT</p>
+<h1>Đặt sofa vào phòng thật bằng điện thoại</h1>
 <p class="cover-sub">WebAR với model-viewer, chạy trên iPhone và Android, không cần cài app</p>
+</div>
 <div class="spacer"></div>
 <div class="cover-meta">
 <div><p class="k">NGƯỜI TRÌNH BÀY</p><p class="v">Trịnh Xuân Thống</p></div>
 <div><p class="k">NHÓM</p><p class="v">Vũ Đình Duy · Trịnh Xuân Thống · Vũ Thị Ngọc Quỳnh</p></div>
 <div><p class="k">SEMINAR</p><p class="v">Tháng 12/2026</p></div>
 </div>
-<aside>Chào mọi người. Mình là Thống, phụ trách Task 03 trong project mẫu 3D decor nội thất: AR trên điện thoại. Bài gồm ba phần: vấn đề, cách làm, rồi demo trực tiếp và hỏi đáp. Nhắc mọi người chuẩn bị sẵn điện thoại để lát nữa quét QR thử luôn.</aside>
+<aside>Chào mọi người. Mình là Thống, phụ trách Task 03 trong project mẫu 3D decor nội thất: AR trên điện thoại. Bài gồm ba phần: vấn đề, cách làm, rồi demo trực tiếp. Cuối bài có thêm một phần mở rộng theo góp ý của anh leader về định dạng file, công cụ và AI trong 3D. Nhắc mọi người chuẩn bị sẵn điện thoại để lát nữa quét QR thử luôn.</aside>
 </section>
 
 <section id="van-de" data-transition="fade">
@@ -246,7 +291,7 @@ section:not(.active) { display: none; }
 <div class="flow">
 <div class="step rise"><p class="num">BƯỚC 1</p><h3>Xem trên máy tính</h3><p class="txt">Xoay, zoom sofa 3D và chọn màu.</p></div>
 <x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
-<div class="step rise d1"><p class="num">BƯỚC 2</p><h3>Quét mã QR</h3><p class="txt">Điện thoại mở đúng trang đó qua link HTTPS.</p></div>
+<div class="step rise d1"><p class="num">BƯỚC 2</p><h3>Quét mã QR</h3><p class="txt">Điện thoại mở đúng trang đó, đúng màu đã chọn.</p></div>
 <x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
 <div class="step rise d2"><p class="num">BƯỚC 3</p><h3>Bấm nút AR</h3><p class="txt">Nút chỉ hiện khi máy hỗ trợ AR.</p></div>
 <x-shape kind="arrow-right" class="arr" style="background:#0F7A5A"></x-shape>
@@ -257,7 +302,7 @@ section:not(.active) { display: none; }
 <div class="plat"><p class="k">ANDROID</p><p class="v">Chạy WebXR ngay trong Chrome, không được thì mở Scene Viewer.</p></div>
 </div>
 <div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
-<aside>Luồng mình thiết kế đi từ máy tính sang điện thoại. Trên máy tính không có AR nên app hiện mã QR thay cho nút AR. Quét QR thì điện thoại mở đúng trang đó. Nút AR là slot của model-viewer, thư viện tự ẩn nó khi máy không hỗ trợ. Sau khi bấm, mỗi nền tảng đi một đường riêng nhưng người dùng không cần biết.</aside>
+<aside>Luồng mình thiết kế đi từ máy tính sang điện thoại. Trên máy tính không có AR nên trang hiện mã QR kèm ba bước hướng dẫn thay cho nút AR. Màu đã chọn nằm trong link nên quét QR xong điện thoại mở ra đúng màu đó. Nút AR chỉ hiện khi thư viện báo máy hỗ trợ; trên điện thoại nó nằm cố định ở đáy màn hình. Sau khi bấm, mỗi nền tảng đi một đường riêng nhưng người dùng không cần biết.</aside>
 </section>
 
 <section id="code" data-transition="fade">
@@ -265,7 +310,7 @@ section:not(.active) { display: none; }
 <h2>Phần lõi: một thẻ, bốn thuộc tính AR</h2>
 <div class="split">
 <div class="code">
-<p class="ln">&lt;model-viewer<br>&#160;&#160;src=<span style="color:#F0C27B">"/models/sofa.glb"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-modes</span>=<span style="color:#F0C27B">"webxr scene-viewer quick-look"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-scale</span>=<span style="color:#F0C27B">"fixed"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-placement</span>=<span style="color:#F0C27B">"floor"</span><br>&#160;&#160;variant-name=<span style="color:#F0C27B">"Navy"</span><br>&#160;&#160;camera-controls&gt;<br>&#160;&#160;&lt;button slot=<span style="color:#F0C27B">"ar-button"</span>&gt;...&lt;/button&gt;<br>&lt;/model-viewer&gt;</p>
+<p class="ln">&lt;model-viewer<br>&#160;&#160;src=<span style="color:#F0C27B">"/models/sofa.glb"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-modes</span>=<span style="color:#F0C27B">"webxr scene-viewer quick-look"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-scale</span>=<span style="color:#F0C27B">"fixed"</span><br>&#160;&#160;<span style="color:#7FE0BD">ar-placement</span>=<span style="color:#F0C27B">"floor"</span><br>&#160;&#160;variant-name=<span style="color:#F0C27B">"Navy"</span><br>&#160;&#160;camera-controls&gt;<br>&lt;/model-viewer&gt;<br>// Nút của trang gọi vào AR<br>viewer.<span style="color:#7FE0BD">activateAR</span>()</p>
 </div>
 <div class="attrs">
 <div class="attr"><p class="name">ar</p><p class="txt">Bật AR và nút vào AR.</p></div>
@@ -275,7 +320,7 @@ section:not(.active) { display: none; }
 </div>
 </div>
 <div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
-<aside>Toàn bộ tính năng AR nằm ở bốn thuộc tính tô xanh. Phần còn lại của app là React bọc quanh: mình nạp thư viện bằng dynamic import để tách thành chunk riêng, rồi nghe các sự kiện load, progress, error và ar-status của thẻ để hiện tiến trình tải, báo lỗi và biết máy có vào AR được không. variant-name là màu sofa đang chọn. Stack: Vite, React 18, TypeScript, Tailwind.</aside>
+<aside>Toàn bộ tính năng AR nằm ở bốn thuộc tính tô xanh. Phần còn lại của app là React bọc quanh: mình nạp thư viện bằng dynamic import để tách thành chunk riêng, rồi nghe các sự kiện load, progress, error và ar-status của thẻ để hiện tiến trình tải, báo lỗi và biết máy có vào AR được không. variant-name là màu sofa đang chọn. Nút “Xem trong phòng của bạn” là nút của trang, bấm vào thì gọi hàm activateAR của thẻ. Stack: Vite, React 18, TypeScript, Tailwind.</aside>
 </section>
 
 <section id="https" data-transition="fade">
@@ -295,10 +340,10 @@ section:not(.active) { display: none; }
 <p class="eyebrow">02 · CÁCH LÀM</p>
 <h2>Bốn thứ làm thêm để demo dùng được thật</h2>
 <div class="grid2">
-<div class="card rise"><h3>5 màu sofa</h3><p class="txt">Đọc từ các variant có sẵn trong file GLB: Champagne, Navy, Gray, Black, Pale Pink.</p></div>
+<div class="card rise"><h3>5 màu sofa</h3><p class="txt">Đọc từ các variant có sẵn trong file GLB. Màu đã chọn nằm trong link nên theo mã QR sang điện thoại.</p></div>
 <div class="card rise d1"><h3>Tỉ lệ 1:1 theo mét</h3><p class="txt">Sofa thật 2,19 × 0,79 × 1,02 m. Có nút chuyển sang thu phóng tự do.</p></div>
 <div class="card rise d2"><h3>Cảnh báo trình duyệt</h3><p class="txt">Nhận ra WebView của Zalo, Messenger, Instagram, LINE, TikTok và nhắc mở bằng Safari hoặc Chrome.</p></div>
-<div class="card rise d3"><h3>Dự phòng khi không có AR</h3><p class="txt">Máy tính hoặc máy không hỗ trợ sẽ thấy nút quét QR thay cho nút AR.</p></div>
+<div class="card rise d3"><h3>Dự phòng khi không có AR</h3><p class="txt">Máy tính thấy mã QR kèm ba bước hướng dẫn. Điện thoại không vào được AR thì được báo rõ lý do.</p></div>
 </div>
 <div class="foot"><p class="ft">Model 3D: GlamVelvetSofa, © 2021 Wayfair, CC BY 4.0</p><div class="pg"></div></div>
 <aside>Đầu bài chỉ cần hiện sofa và đặt vào phòng, nhưng để người khác cầm máy lên dùng được thì cần thêm bốn thứ này. Màu: file GLB dùng extension KHR_materials_variants, model-viewer đọc ra danh sách và mình chỉ đổi thuộc tính variant-name. Tỉ lệ: model dựng theo mét nên khoá ar-scale là sofa ra đúng kích thước thật. Cảnh báo: link gửi qua Zalo hay Messenger sẽ mở trong WebView và bị chặn camera AR, nên app phát hiện và hướng dẫn mở bằng trình duyệt thật. Model là mẫu GlamVelvetSofa của Wayfair, giấy phép CC BY 4.0.</aside>
@@ -310,13 +355,13 @@ section:not(.active) { display: none; }
 <div class="steps">
 <div class="srow"><p class="n">1</p><p class="t">Quét mã QR trên màn hình bằng camera điện thoại</p></div>
 <div class="srow"><p class="n">2</p><p class="t">Chọn màu sofa</p></div>
-<div class="srow"><p class="n">3</p><p class="t">Bấm “Đặt Sofa vào phòng thật (AR)”</p></div>
+<div class="srow"><p class="n">3</p><p class="t">Bấm “Xem trong phòng của bạn”</p></div>
 <div class="srow"><p class="n">4</p><p class="t">Rê máy tìm mặt sàn, đặt sofa rồi đi quanh</p></div>
 </div>
 <div class="spacer"></div>
 <p class="lead">iPhone mở bằng Safari. Android mở bằng Chrome.</p>
 <div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
-<aside>Chuyển sang demo. Trước buổi: chạy npm run dev và npm run tunnel, mở link trycloudflare trên máy chiếu, kiểm tra huy hiệu HTTPS trên trang đã xanh. Mời một người dùng iPhone và một người dùng Android quét QR. Trong lúc họ thử, mình đổi màu và chỉ kích thước hiện trên trang. Nếu mạng phòng họp chặn tunnel thì dùng video quay sẵn để dự phòng.</aside>
+<aside>Chuyển sang demo. Trước buổi: chạy npm run dev và npm run tunnel, mở link trycloudflare trên máy chiếu, bấm “Phóng to mã QR” để cả phòng quét được. Mời một người dùng iPhone và một người dùng Android quét QR. Trong lúc họ thử, mình đổi màu và chỉ kích thước hiện trên trang. Nếu mạng phòng họp chặn tunnel thì dùng video quay sẵn để dự phòng.</aside>
 </section>
 
 <section id="ket-qua" data-transition="fade">
@@ -360,6 +405,80 @@ section:not(.active) { display: none; }
 </div>
 <div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
 <aside>Nói thẳng mấy chỗ chưa ổn. Link tunnel đổi mỗi lần chạy lại nên chưa dán cố định vào đâu được. WebView của các app chat chặn AR, đây là giới hạn của nền tảng. Trên Android, khi rơi về Scene Viewer thì ứng dụng đó tự tải file GLB gốc, nên màu đã chọn trên web có thể không theo sang; mình sẽ kiểm tra lại trên máy thật. Bước tiếp theo hợp lý nhất là ghép với Task 02 của Quỳnh để người dùng chọn chất liệu xong đặt luôn vào phòng.</aside>
+</section>
+
+<section id="dinh-dang" data-transition="fade">
+<p class="eyebrow">04 · MỞ RỘNG</p>
+<h2>GLB có cũ không? Các định dạng 3D đang dùng</h2>
+<table class="tbl">
+<tr class="head"><th style="width:25%">Định dạng</th><th style="width:33%">Dùng ở đâu</th><th>Ghi chú</th></tr>
+<tr><td>glTF, GLB</td><td>Web, AR Android, game engine</td><td>Chuẩn mở của Khronos, vẫn là chuẩn chính trên web</td></tr>
+<tr><td>USD, USDZ</td><td>AR trên iPhone, phim, công nghiệp</td><td>Gốc từ Pixar, Apple dùng cho AR Quick Look</td></tr>
+<tr><td>FBX</td><td>Chuyển giữa app dựng hình và game engine</td><td>Của Autodesk, định dạng đóng</td></tr>
+<tr><td>OBJ, STL</td><td>Trao đổi đơn giản, in 3D</td><td>Đời cũ, không có chất liệu PBR hay animation</td></tr>
+<tr><td>IFC</td><td>Mô hình công trình (BIM)</td><td>Chứa cả thông tin cấu kiện, không chỉ hình khối</td></tr>
+<tr><td>Gaussian Splatting</td><td>Cảnh quét từ ảnh, video thật</td><td>Kiểu dữ liệu mới, không phải lưới tam giác</td></tr>
+</table>
+<div class="spacer"></div>
+<p class="lead">GLB không cũ. Cái mới là thêm định dạng cho việc khác, chứ chưa có gì thay GLB trên web.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Trả lời câu hỏi của anh leader về định dạng. GLB là bản đóng gói nhị phân của glTF 2.0, hay được gọi là JPEG của 3D, và vẫn là định dạng chính để đưa 3D lên web. Thứ mới hơn không thay nó mà phục vụ việc khác: USD cho cảnh lớn và hệ Apple, Gaussian Splatting cho cảnh quét từ ảnh thật. Bản thân glTF cũng được nâng cấp bằng extension, ví dụ chính extension variants mà demo dùng để đổi màu. Lưu ý: nội dung phần mở rộng này là tổng hợp kiến thức chung, cần kiểm tra lại nguồn trước khi trình bày chính thức.</aside>
+</section>
+
+<section id="cong-cu" data-transition="fade">
+<p class="eyebrow">04 · MỞ RỘNG</p>
+<h2>Thư viện, nguồn model và app hay dùng</h2>
+<div class="cards">
+<div class="card rise"><p class="num">THƯ VIỆN 3D TRÊN WEB</p><p class="txt">Three.js<br>React Three Fiber<br>Babylon.js<br>PlayCanvas<br>model-viewer</p></div>
+<div class="card rise d1"><p class="num">MODEL 3D MIỄN PHÍ</p><p class="txt">Sketchfab<br>Poly Haven<br>Khronos glTF Sample Assets<br>Quaternius, Kenney</p></div>
+<div class="card rise d2"><p class="num">APP THIẾT KẾ, XUẤT FILE</p><p class="txt">Blender<br>SketchUp<br>3ds Max, Maya<br>Revit, AutoCAD</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead">Model miễn phí vẫn có giấy phép. Sofa trong demo là CC BY 4.0 nên phải ghi nguồn Wayfair.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Ba nhóm công cụ. Thư viện: Three.js là nền của hầu hết 3D trên web, React Three Fiber bọc Three.js cho React và là thứ Task 01, 02 dùng; model-viewer chuyên cho xem sản phẩm và AR. Nguồn model: Sketchfab có nhiều nhất nhưng mỗi model một giấy phép; Poly Haven, Quaternius và Kenney phát hành CC0; bộ mẫu của Khronos là nơi mình lấy sofa. App: Blender miễn phí và xuất được GLB, USD, FBX nên đủ cho nhóm; SketchUp, 3ds Max, Maya là bản trả phí; Revit và AutoCAD thuộc nhóm xây dựng. Điểm cần nhấn: miễn phí không có nghĩa là dùng tuỳ ý, phải đọc giấy phép.</aside>
+</section>
+
+<section id="game-xay-dung" data-transition="fade">
+<p class="eyebrow">04 · MỞ RỘNG</p>
+<h2>Game và xây dựng: cùng là 3D, khác mục tiêu</h2>
+<table class="tbl">
+<tr class="head"><th style="width:20%">Tiêu chí</th><th style="width:40%">3D trong game</th><th>3D trong thiết kế xây dựng</th></tr>
+<tr><td>Mục tiêu</td><td>Hiển thị mượt theo thời gian thực</td><td>Chính xác để thi công, bóc khối lượng</td></tr>
+<tr><td>Dữ liệu</td><td>Lưới tam giác ít mặt, texture, nhiều mức chi tiết</td><td>Khối đặc, mặt cong chính xác, kèm thông tin cấu kiện</td></tr>
+<tr><td>App</td><td>Blender, Maya, 3ds Max rồi vào Unity, Unreal</td><td>Revit, ArchiCAD, AutoCAD, SketchUp, Rhino</td></tr>
+<tr><td>File xuất</td><td>FBX, glTF, GLB</td><td>RVT, DWG, IFC, STEP</td></tr>
+<tr><td>Đưa lên web</td><td>Gần như dùng được ngay</td><td>Phải chuyển sang lưới và giảm mặt, mất thông tin BIM</td></tr>
+</table>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Câu hỏi thứ ba của anh leader. Khác nhau nằm ở mục tiêu. Game cần vẽ đủ nhanh mỗi khung hình nên model được tối ưu: ít mặt, texture nhỏ, nhiều mức chi tiết theo khoảng cách. Xây dựng cần đúng tới milimét và cần biết bức tường này vật liệu gì, dày bao nhiêu, nên dữ liệu là hình học chính xác kèm thông tin cấu kiện. Vì vậy file cũng khác: bên game xuất FBX hoặc glTF, bên xây dựng dùng định dạng riêng của phần mềm và IFC để trao đổi. Nội thất decor của project mình đứng ở giữa: model nhìn như game nhưng kích thước phải đúng như xây dựng.</aside>
+</section>
+
+<section id="ai-3d" data-transition="fade">
+<p class="eyebrow">04 · MỞ RỘNG</p>
+<h2>AI đang hỗ trợ làm 3D ở ba chỗ</h2>
+<div class="cards">
+<div class="card rise"><p class="num">TẠO VẬT THỂ</p><h3>Từ chữ hoặc ảnh ra model</h3><p class="txt">Meshy, Tripo, Rodin, Hunyuan3D. Gõ mô tả hoặc đưa ảnh, nhận về file GLB.</p></div>
+<div class="card rise d1"><p class="num">QUÉT CẢNH THẬT</p><h3>Từ video ra cảnh 3D</h3><p class="txt">Luma, Polycam. Quay một vòng quanh phòng, nhận về cảnh Gaussian Splatting.</p></div>
+<div class="card rise d2"><p class="num">VIẾT GIAO DIỆN 3D</p><h3>Từ yêu cầu ra code</h3><p class="txt">Trợ lý code viết Three.js, React Three Fiber, model-viewer. Demo này làm theo cách đó.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lead">AI cho bản nháp nhanh. Kích thước đúng mét, lưới sạch và giấy phép vẫn phải người kiểm.</p>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Câu hỏi về AI. Có ba hướng đang dùng được. Một là tạo vật thể từ mô tả hoặc ảnh: ra model trong vài phút, đủ làm bản nháp hoặc đồ trang trí phụ. Hai là quét không gian thật bằng điện thoại. Ba là dùng trợ lý code để viết giao diện 3D, chính demo này được làm với AI hỗ trợ. Hạn chế cần nói rõ: model do AI tạo thường sai kích thước thật, lưới lộn xộn khó chỉnh sửa và quyền sử dụng tuỳ từng dịch vụ. Với bài toán nội thất cần tỉ lệ 1:1 thì chưa dùng thẳng được. Tên công cụ là ví dụ tại thời điểm chuẩn bị, cần kiểm tra lại trước khi trình bày.</aside>
+</section>
+
+<section id="lo-trinh" data-transition="fade">
+<p class="eyebrow">04 · MỞ RỘNG</p>
+<h2>Đề xuất chủ đề cho các buổi sau</h2>
+<div class="grid2">
+<div class="card rise"><p class="num">BUỔI A</p><h3>3D đang được dùng ở đâu</h3><p class="txt">Bán hàng online, bất động sản, game, đào tạo, bản sao số nhà máy.</p></div>
+<div class="card rise d1"><p class="num">BUỔI B</p><h3>Định dạng và quy trình xuất file</h3><p class="txt">Từ Blender ra GLB và USDZ, nén model cho web.</p></div>
+<div class="card rise d2"><p class="num">BUỔI C</p><h3>Game so với xây dựng</h3><p class="txt">Đưa một mô hình Revit hoặc SketchUp lên web thì mất gì, giữ được gì.</p></div>
+<div class="card rise d3"><p class="num">BUỔI D</p><h3>AI tạo 3D</h3><p class="txt">Tạo thử một món nội thất bằng AI rồi đặt vào phòng bằng demo này.</p></div>
+</div>
+<div class="foot"><p class="ft">Task 03 · AR trên điện thoại</p><div class="pg"></div></div>
+<aside>Bốn slide vừa rồi mới là lướt qua. Mình đề xuất tách thành bốn buổi, mỗi buổi có một demo cụ thể chứ không chỉ lý thuyết. Buổi D nối thẳng vào Task 03: lấy model do AI tạo, đưa vào trang này và xem nó hỏng ở đâu khi đặt vào phòng thật. Thứ tự và người phụ trách để nhóm và anh leader quyết.</aside>
 </section>
 
 <section id="hoi-dap" class="dark" data-transition="fade">
