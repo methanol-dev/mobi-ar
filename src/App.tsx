@@ -101,7 +101,6 @@ export function App() {
               {SOFA.licenseName}
             </a>
           </p>
-          <p>Task 03 · AR trên điện thoại · Trịnh Xuân Thống</p>
         </div>
       </footer>
 
