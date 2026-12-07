@@ -68,6 +68,12 @@ interface SofaArViewerProps {
 
 const DEFAULT_ORBIT = '32deg 74deg 105%';
 
+type QuickLookViewerElement = ModelViewerElement & {
+  prepareUSDZ?: () => Promise<string>;
+};
+
+const wrappedUsdzViewers = new WeakSet<ModelViewerElement>();
+
 export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(function SofaArViewer(
   { platform, src, modelName, isCustom, variantName, arScale, onModelReady, onArStatus, onUseDefaultModel },
   ref
@@ -113,6 +119,23 @@ export const SofaArViewer = forwardRef<SofaArViewerHandle, SofaArViewerProps>(fu
   useEffect(() => {
     const el = viewerRef.current;
     if (!el || !moduleReady) return;
+
+    const quickLookEl = el as QuickLookViewerElement;
+    if (!wrappedUsdzViewers.has(el) && typeof quickLookEl.prepareUSDZ === 'function') {
+      const basePrepareUSDZ = quickLookEl.prepareUSDZ.bind(quickLookEl);
+      wrappedUsdzViewers.add(el);
+      quickLookEl.prepareUSDZ = async () => {
+        const rawUrl = await basePrepareUSDZ();
+        if (!rawUrl) return rawUrl;
+        try {
+          const { patchUsdzBlobUrl } = await import('@/utils/quickLookUsdz');
+          return await patchUsdzBlobUrl(rawUrl, quickLookEl.model);
+        } catch (error) {
+          console.warn('[SofaArViewer] USDZ Quick Look patch failed, falling back:', error);
+          return rawUrl;
+        }
+      };
+    }
 
     const handleProgress = (event: Event) => {
       const detail = (event as CustomEvent<{ totalProgress: number }>).detail;
